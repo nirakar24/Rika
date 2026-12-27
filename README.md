@@ -2,7 +2,7 @@
 
 <p align="center">A desk companion that answers calls, plays your music, keeps you focused<br>and has opinions when your code breaks.</p>
 
-<p align="center"><a href="https://nirakar24.vercel.app/work/rika">See the full story</a> · <a href="#build-your-own">Build your own</a> · <a href="WIRING.md">Wiring</a></p>
+<p align="center"><a href="https://nirakarjena.vercel.app/work/rika">See the full story</a> · <a href="#build-your-own">Build your own</a> · <a href="WIRING.md">Wiring</a></p>
 
 ![Rika, a small matte black desk device with a pixel-art spirit on its screen and a knob in a grey ring](docs/rika.webp)
 
