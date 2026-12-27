@@ -1,0 +1,37 @@
+{
+  "name": "rika-companion",
+  "displayName": "Rika - Desk Companion",
+  "description": "Tells Rika, your desk companion, when your code passes or fails, and keeps her clock in sync.",
+  "version": "0.4.0",
+  "publisher": "rika-desk",
+  "license": "MIT",
+  "engines": { "vscode": "^1.93.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "rika.hello", "title": "Rika: Say hello" },
+      { "command": "rika.testPass", "title": "Rika: Test a passing build" },
+      { "command": "rika.testFail", "title": "Rika: Test a failing build" },
+      { "command": "rika.syncTime", "title": "Rika: Sync clock" },
+      { "command": "rika.connectClaude", "title": "Rika: Connect Claude Code" },
+      { "command": "rika.disconnectClaude", "title": "Rika: Disconnect Claude Code" }
+    ],
+    "configuration": {
+      "title": "Rika",
+      "properties": {
+        "rika.port": {
+          "type": "string",
+          "default": "",
+          "description": "Serial port override, e.g. COM11 or /dev/ttyACM0. Empty = find the Pico automatically."
+        },
+        "rika.commandPattern": {
+          "type": "string",
+          "default": "",
+          "description": "Regex for terminal commands that count as builds/tests/runs. Empty = built-in list (python, node, npm, pytest, cargo, make, ...)."
+        }
+      }
+    }
+  }
+}

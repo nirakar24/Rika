@@ -1,0 +1,7 @@
+art/out/
+__pycache__/
+agent/bin/
+agent/obj/
+agent/out/
+tools/out/*
+!tools/out/.gitkeep

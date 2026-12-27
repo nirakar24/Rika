@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rika Settings</title>
+<style>
+/* VOICE everyday: a small control panel for a desk companion
+   IDEA Rika's own OLED: black glass, white pixels, her pixel font and icons drawn crisp at 2-4x
+   PICTURE her portrait + live readings in the header; the controls are the content
+   COLOUR near-black ground, white ink, one coral accent for "needs you"
+   TYPE Rika's 5x7 pixel font (SVG) for headings and numbers + Segoe UI Variable for text
+   LAYOUT header strip, tab row, one panel at a time; fits 720x520 and up */
+:root{--bg:#0a0a0c;--panel:#131317;--line:#26262d;--ink:#eef2f7;--soft:#9aa2ad;--dim:#7c848f;--warn:#ff6b5e;--glow:0 0 6px rgba(200,225,255,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+svg.px{display:block;shape-rendering:crispEdges;filter:drop-shadow(var(--glow))}
+header{display:flex;align-items:center;gap:18px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.face{width:84px;height:84px;image-rendering:pixelated;flex:none}
+.who{display:grid;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
+.dot{width:8px;height:8px;background:var(--dim)}
+.dot.on{background:var(--ink);box-shadow:var(--glow)}
+.live{margin-left:auto;display:flex;gap:16px}
+.live div{display:grid;justify-items:end;gap:4px;font-size:12px;color:var(--soft)}
+nav{display:flex;gap:4px;padding:10px 18px 0;border-bottom:1px solid var(--line)}
+nav button{all:unset;cursor:pointer;padding:10px 14px 12px;border-bottom:2px solid transparent;display:flex;align-items:center;gap:8px;color:var(--soft)}
+nav button[aria-selected=true]{border-color:var(--ink)}
+nav button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.badge{background:var(--warn);color:#120606;font-size:11px;font-weight:700;padding:0 6px;line-height:16px}
+main{flex:1;overflow:auto;padding:18px 22px}
+.panel{display:none;max-width:860px}
+.panel.on{display:block}
+.intro{color:var(--soft);margin:0 0 14px;max-width:64ch}
+.rows{border:1px solid var(--line);background:var(--panel)}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row h3{margin:0;font-size:15px;font-weight:600}
+.row p{margin:2px 0 0;color:var(--soft);font-size:13px}
+.ic{width:28px;display:flex;justify-content:center}
+.state-ok{color:var(--ink)}
+.state-warn{color:var(--warn)}
+.state-optional{color:var(--dim)}
+.ctl{display:flex;align-items:center;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+button.act{font:600 13px "Segoe UI Variable Text","Segoe UI",sans-serif;color:var(--bg);background:var(--ink);border:0;padding:0 14px;min-height:34px;cursor:pointer}
+button.act:hover{background:#fff}
+button.act.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,.seg button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* switch: a pixel-square knob */
+.sw{position:relative;width:40px;height:22px;flex:none}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{position:absolute;inset:0;border:1px solid var(--dim);pointer-events:none}
+.sw span::after{content:"";position:absolute;top:4px;left:4px;width:12px;height:12px;background:var(--dim);transition:left .15s}
+.sw input:checked+span{border-color:var(--ink)}
+.sw input:checked+span::after{left:22px;background:var(--ink);box-shadow:var(--glow)}
+.sw input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+/* slider */
+input[type=range]{-webkit-appearance:none;appearance:none;width:200px;height:22px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;background:var(--ink);box-shadow:var(--glow)}
+select{font:14px "Segoe UI Variable Text","Segoe UI",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:5px 8px;min-height:32px}
+.val{min-width:64px;display:flex;justify-content:flex-end}
+.seg{display:inline-flex;border:1px solid var(--line)}
+.seg button{all:unset;cursor:pointer;padding:7px 14px;color:var(--soft);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* the Form picker: each form's full body, from the user's art */
+.forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px}
+.formcard{all:unset;cursor:pointer;display:grid;justify-items:center;gap:8px;padding:14px 10px 12px;background:#000;border:1px solid var(--line)}
+.formcard img{height:180px;max-width:100%;object-fit:contain}
+.formcard[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.formcard:hover{border-color:var(--soft)}
+.formcard:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.formcard small{font-size:12px;color:var(--soft);min-height:16px}
+.off .formcard{opacity:.35;pointer-events:none}
+.off .ctl{opacity:.35;pointer-events:none}
+.banner{border:1px solid var(--warn);color:var(--ink);padding:10px 14px;margin:0 0 14px;display:none;gap:10px;align-items:center}
+.banner.on{display:flex}
+footer{display:flex;justify-content:space-between;gap:12px;padding:10px 22px;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}
+#saved{color:var(--soft)}
+@media(max-width:640px){.live{display:none}.row{grid-template-columns:28px minmax(0,1fr)}.ctl{grid-column:2;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.sw span::after{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img class="face" id="face" alt="Rika" src="@FACE_NEUTRAL@">
+  <div class="who">
+    <div id="title"></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="conn">Looking for Rika…</span></div>
+  </div>
+  <div class="live" id="live"></div>
+</header>
+<nav role="tablist" id="tabs"></nav>
+<main>
+  <div class="banner" id="banner"><span id="bannerText"></span></div>
+  <section class="panel" id="p-setup"><p class="intro">What Rika needs on this PC. Anything marked needs a hand; optional parts only matter if you use them.</p><div class="rows" id="setup"></div></section>
+  <section class="panel" id="p-alerts"><p class="intro">Rika gives you a heads-up when one of these stays over its limit for the set time. Each alert repeats at most once per the interval at the bottom.</p><div class="rows" id="alerts"></div></section>
+  <section class="panel" id="p-notify"><p class="intro">What Rika reacts to, and when she makes a sound.</p><div class="rows" id="notify"></div></section>
+  <section class="panel" id="p-rika"><p class="intro">The same settings as on her Settings page. Change them here or with the knob: both stay in step.</p><div class="rows" id="rika"></div></section>
+</main>
+<footer><span>Settings are stored on Rika, so they go wherever she goes.</span><span id="saved"></span></footer>
+
+<script>
+{
+const FONT = /*@FONT@*/{};
+const ICONS = /*@ICONS@*/{};
+const FACES = /*@FACES@*/{};
+const FULL = /*@FULL@*/{};
+const host = window.chrome && window.chrome.webview;
+
+// ---- pixel drawing: Rika's own glyphs and icons as crisp SVG (merged runs per row)
+function runs(rows, w, x0, y0, out) {
+  rows.forEach((r, y) => { let x = 0; while (x < w) { if (r >> (w - 1 - x) & 1) { let e = x; while (e < w && r >> (w - 1 - e) & 1) e++; out.push(`M${x0 + x} ${y0 + y}h${e - x}v1h-${e - x}z`); x = e; } else x++; } });
+}
+function pixText(s, scale = 2, bold = false) {
+  const d = []; let x = 0;
+  for (const ch of String(s)) {
+    const g = FONT[ch] || FONT["?"]; const [w, rows] = g;
+    runs(rows, w, x, 0, d); if (bold) runs(rows, w, x + 1, 0, d);
+    x += w + 1 + (bold ? 1 : 0);
+  }
+  const W = Math.max(1, x - 1);
+  return `<svg class="px" width="${W * scale}" height="${8 * scale}" viewBox="0 0 ${W} 8" aria-label="${esc(s)}" role="img"><path fill="currentColor" d="${d.join("")}"/></svg>`;
+}
+function pixIcon(name, scale = 2) {
+  const ic = ICONS[name]; if (!ic) return "";
+  const [w, h, rows] = ic, d = []; runs(rows, w, 0, 0, d);
+  return `<svg class="px" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path fill="currentColor" d="${d.join("")}"/></svg>`;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+// ---- tabs
+const TABS = [["setup", "Setup"], ["alerts", "Alerts"], ["notify", "Notifications"], ["rika", "Rika"]];
+let tab = ["setup", "alerts", "notify", "rika"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "setup";
+function drawTabs(warn) {
+  document.getElementById("tabs").innerHTML = TABS.map(([id, label]) =>
+    `<button role="tab" id="t-${id}" aria-selected="${id === tab}">${pixText(label, 2, id === tab)}${id === "setup" && warn ? `<span class="badge">${warn}</span>` : ""}</button>`).join("");
+  TABS.forEach(([id]) => { document.getElementById("t-" + id).onclick = () => { tab = id; render(); }; });
+  document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === "p-" + tab));
+}
+
+// ---- the model (from the agent) and what we send back
+let S = { connected: false, settings: null, setup: [], metrics: null, port: null };
+let pendingAt = 0;
+function send(msg) { if (host) host.postMessage(msg); else demoEcho(msg); }
+function set(values) { pendingAt = Date.now(); document.getElementById("saved").textContent = "Sending to Rika…"; send({ type: "set", values }); }
+
+const ALERTS = [
+  ["temp", "temp", "CPU heat", "°C", 60, 105, "Hot CPU for a while: maybe a stuck program, or the vents need air."],
+  ["ram", "ram", "Memory", "%", 50, 99, "Memory nearly full: things will start to slow down."],
+  ["disk", "disk", "C: drive", "%", 50, 99, "The system drive is almost full."],
+  ["cpu", "cpu", "CPU load", "%", 50, 100, "Something keeps the processor busy."],
+];
+const HOLDS = [[0, "right away"], [5, "for 5 s"], [10, "for 10 s"], [30, "for 30 s"], [60, "for 1 min"], [120, "for 2 min"], [300, "for 5 min"]];
+const COOLS = [[5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [60, "1 hour"]];
+const FLAGS = [
+  ["b_vscode", "keys", "React to VS Code builds", "A card and a face when a build, test or run in VS Code passes or fails."],
+  ["b_claude", "pc", "React to Claude Code builds", "The same, when Claude Code runs your builds and tests (always silent)."],
+  ["snd_build", "snd", "Beep for build results", "Only when a result changes (you broke it or fixed it), at most every 2 minutes."],
+  ["snd_alert", "bell", "Beep for heads-ups", "A soft two-note cue with each system alert."],
+  ["music_on", "note", "Show what's playing", "Now-playing card, music notes and the Music page."],
+  ["stats_on", "bars", "Show system stats", "CPU, memory, disk and temperature on the System page and Home card. Off also stops alerts."],
+];
+
+const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on ? "checked" : ""}><span></span></label>`;
+const opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${+k === +v ? "selected" : ""}>${l}</option>`).join("");
+
+function render() {
+  const st = S.settings, live = S.connected && st;
+  const warn = S.setup.filter((x) => x.state === "warn").length;
+  drawTabs(warn);
+  document.getElementById("face").src = FACES[S.connected ? (warn ? "thinking" : "happy") : "sleepy"] || FACES.neutral;
+  document.getElementById("dot").classList.toggle("on", S.connected);
+  document.getElementById("conn").textContent = S.connected ? `Connected on ${S.port}` : "Not connected: plug Rika in";
+  const m = S.metrics;
+  document.getElementById("live").innerHTML = m ? [["CPU", m.cpu + "%"], ["RAM", m.ram + "%"], ["Disk", m.disk + "%"], ["Temp", m.temp == null ? "--" : m.temp + "°"]]
+    .map(([l, v]) => `<div>${pixText(v, 3, true)}<span>${l}</span></div>`).join("") : "";
+  const b = document.getElementById("banner");
+  b.classList.toggle("on", !live && tab !== "setup");
+  document.getElementById("bannerText").textContent = S.connected ? "Asking Rika for her settings…" : "Plug Rika in to change her settings. They're stored on her.";
+
+  document.getElementById("setup").innerHTML = S.setup.map((x) => `
+    <div class="row"><div class="ic state-${x.state}">${pixIcon(x.state === "ok" ? "check" : x.state === "warn" ? "warn" : "info", 2)}</div>
+      <div><h3>${esc(x.title)}</h3><p>${esc(x.detail)}</p></div>
+      <div class="ctl">${x.action ? `<button class="act${x.state === "ok" ? " ghost" : ""}" data-fix="${esc(x.id)}">${esc(x.action)}</button>` : ""}</div></div>`).join("");
+  document.querySelectorAll("[data-fix]").forEach((el) => { el.onclick = () => send({ type: "fix", id: el.dataset.fix }); });
+
+  const al = document.getElementById("alerts");
+  al.classList.toggle("off", !live);
+  al.innerHTML = ALERTS.map(([k, icon, name, unit, lo, hi, desc]) => {
+    const v = st ? st[k] : lo, on = st ? st[k + "_on"] : 1, hold = st ? st[k + "_s"] : 0;
+    return `<div class="row"><div class="ic">${pixIcon(icon, 2)}</div>
+      <div><h3>${name}</h3><p>${desc}</p></div>
+      <div class="ctl">${sw("on-" + k, on)}
+        <input type="range" id="r-${k}" min="${lo}" max="${hi}" value="${v}" aria-label="${name} limit">
+        <span class="val" id="v-${k}">${pixText(v + (unit === "%" ? "%" : "°"), 3, true)}</span>
+        <select id="h-${k}" aria-label="${name}: how long">${opts(HOLDS, hold)}</select></div></div>`;
+  }).join("") + `<div class="row"><div class="ic">${pixIcon("clock", 2)}</div><div><h3>Repeat each alert at most every</h3><p>So a long compile doesn't make her nag.</p></div>
+      <div class="ctl"><select id="cool" aria-label="Repeat interval">${opts(COOLS, st ? st.cool : 15)}</select></div></div>`;
+  ALERTS.forEach(([k, , , unit]) => {
+    const r = document.getElementById("r-" + k);
+    r.oninput = () => { document.getElementById("v-" + k).innerHTML = pixText(r.value + (unit === "%" ? "%" : "°"), 3, true); };
+    r.onchange = () => set({ [k]: +r.value });
+    document.getElementById("on-" + k).onchange = (e) => set({ [k + "_on"]: e.target.checked ? 1 : 0 });
+    document.getElementById("h-" + k).onchange = (e) => set({ [k + "_s"]: +e.target.value });
+  });
+  document.getElementById("cool").onchange = (e) => set({ cool: +e.target.value });
+
+  const nf = document.getElementById("notify");
+  nf.classList.toggle("off", !live);
+  nf.innerHTML = FLAGS.map(([k, icon, name, desc]) => `<div class="row"><div class="ic">${pixIcon(icon, 2)}</div>
+      <div><h3>${name}</h3><p>${desc}</p></div><div class="ctl">${sw("f-" + k, st ? st[k] : 1)}</div></div>`).join("");
+  FLAGS.forEach(([k]) => { document.getElementById("f-" + k).onchange = (e) => set({ [k]: e.target.checked ? 1 : 0 }); });
+
+  const rk = document.getElementById("rika");
+  rk.classList.toggle("off", !live);
+  const seg = (key, list) => `<div class="seg" role="group">${list.map(([v, l]) => `<button aria-pressed="${st && st[key] === v}" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  const form = st ? st.form : undefined;   // 0 Girl, 1 Curse, 2 Eyes (from her R report)
+  rk.innerHTML = `<div class="forms" role="group" aria-label="Form">${[[0, "girl", "Girl Form"], [1, "curse", "Curse Form"], [2, "eyes", "Eyes Form"]].map(([v, key, name]) =>
+    `<button class="formcard" data-k="form" data-v="${v}" aria-pressed="${form === v}"><img src="${FULL[key]}" alt="${name}, full body">${pixText(name, 2, true)}<small>${form === v ? "Current" : "Choose"}</small></button>`).join("")}</div>` + [
+    ["disp", "Brightness", "How bright her screen is when she's awake.", seg("bright", [[0, "Low"], [1, "Medium"], [2, "High"]])],
+    ["snd", "Sound", "All of Rika's beeps. Holding the knob on Home does the same.", seg("mute", [[0, "On"], [1, "Off"]])],
+    ["timer", "Focus length", "Pomodoro preset: focus / break minutes. Also changeable by holding the knob on Focus.", seg("pomo", [[0, "25 / 5"], [1, "50 / 10"], [2, "15 / 3"]])],
+  ].map(([icon, name, desc, ctl]) => `<div class="row"><div class="ic">${pixIcon(icon, 2)}</div><div><h3>${name}</h3><p>${desc}</p></div><div class="ctl">${ctl}</div></div>`).join("");
+  rk.querySelectorAll("[data-k]").forEach((el) => { el.onclick = () => set({ [el.dataset.k]: +el.dataset.v }); });
+}
+
+function receive(state) {
+  const hadPending = pendingAt && state.settings;
+  S = state;
+  const focused = document.activeElement && document.activeElement.id;
+  if (!(document.activeElement && document.activeElement.type === "range")) render();   // don't yank a slider mid-drag
+  if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
+  if (hadPending) { pendingAt = 0; document.getElementById("saved").textContent = "Saved on Rika ✓"; }
+}
+
+if (host) {
+  host.addEventListener("message", (e) => receive(e.data));
+  send({ type: "ready" });
+} else {   // opened in a browser: a believable demo so the design can be checked without Rika
+  const demo = { form: 0, b_claude: 1, b_vscode: 1, bright: 1, cool: 15, cpu: 95, cpu_on: 1, cpu_s: 120, disk: 95, disk_on: 1, disk_s: 0, music_on: 1, mute: 0, pomo: 0, ram: 90, ram_on: 1, ram_s: 30, snd_alert: 1, snd_build: 1, stats_on: 1, temp: 95, temp_on: 1, temp_s: 10 };
+  window.demoEcho = (msg) => { if (msg.type === "set") { Object.assign(demo, msg.values); setTimeout(() => receive({ ...S, settings: { ...demo } }), 200); } };
+  receive({ connected: true, port: "COM11", settings: demo, metrics: { cpu: 18, ram: 62, disk: 97, temp: 58 }, setup: [
+    { id: "rika", state: "ok", title: "Rika is connected", detail: "On COM11.", action: null },
+    { id: "admin", state: "ok", title: "Starts with Windows as admin", detail: "Needed to read the CPU temperature.", action: null },
+    { id: "pawnio", state: "ok", title: "Temperature driver (PawnIO)", detail: "Installed; temperature is on.", action: null },
+    { id: "vscode", state: "warn", title: "VS Code extension", detail: "Not installed: Rika won't see your VS Code builds.", action: "Install" },
+    { id: "claude", state: "optional", title: "Claude Code hook", detail: "Claude Code isn't installed. Optional.", action: null },
+    { id: "node", state: "ok", title: "Node.js", detail: "Found. The Claude Code hook needs it.", action: null },
+  ] });
+}
+function demoEcho(msg) { window.demoEcho && window.demoEcho(msg); }
+document.getElementById("title").innerHTML = pixText("Rika", 4, true);
+window.showTab = (t) => { if (TABS.some(([id]) => id === t)) { tab = t; render(); } };   // for the agent's --settings-shot
+}
+</script>
+</body>
+</html>

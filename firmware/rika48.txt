@@ -1,0 +1,12 @@
+happy -2 0
+neutral 0 0
+sad 1 0
+cool 3 0
+bored -2 2
+angry 0 2
+wink 1 2
+love 2 2
+thinking 0 0
+smug 1 0
+surprised 2 1
+sleepy 3 1
