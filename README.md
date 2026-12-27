@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://nirakarjena.vercel.app/work/rika">See the full story</a> · <a href="#build-your-own">Build your own</a> · <a href="WIRING.md">Wiring</a></p>
 
-![Rika, a small matte black desk device with a pixel-art spirit on its screen and a knob in a grey ring](docs/rika.webp)
+<p align="center"><img width="49%" src="docs/rika-desk.webp" alt="A photo of the real Rika, plugged in on a wooden desk with cables around it"> <img width="49%" src="docs/rika.webp" alt="Rika, a small matte black desk device with a pixel-art spirit on its screen and a knob in a grey ring"></p>
 
 Rika lives in a 96 × 66 × 60 mm box with a 1.3-inch screen, a knob and a buzzer. She runs on a Raspberry Pi Pico W with 264 KB of memory, less than one photo on your phone. This was my first electronics build.
 
