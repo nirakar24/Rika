@@ -24,7 +24,7 @@ Pat the top of her case to wake her up. She has three forms, Girl, Curse and Eye
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/rika-screens.webp" alt="Four of Rika's screens: idle, focus timer, build failed and system use"><br>Idle, a focus session, a failed build and system use.</td>
+    <td width="50%"><img src="docs/rika-screens.webp" alt="Six of Rika's screens: idle, build failed, incoming call, music player, focus timer and system use"><br>Idle, a failed build, a phone call, music, a focus session and system use.</td>
     <td width="50%"><img src="docs/rika-close.webp" alt="Rika's front up close, with a focus timer beside the metal-edged knob"><br>Up close, during a focus session.</td>
   </tr>
   <tr>
